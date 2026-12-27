@@ -20,6 +20,7 @@ return [
         'image_max_hint' => '1件のレビューに添付できる写真の最大数です。',
         'rating_max' => '評価スケール',
         'rating_max_hint' => 'レビュー投稿者が付けられる最高点です。',
+        'rating_max_locked' => 'レビューがあるため変更不可',
         'rating_max_5' => '5つ星',
         'rating_max_10' => '10段階',
 

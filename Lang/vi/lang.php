@@ -19,6 +19,7 @@ return [
         'image_max_hint' => 'Số ảnh tối đa của một đánh giá.',
         'rating_max' => 'Thang điểm',
         'rating_max_hint' => 'Số điểm cao nhất mà khách có thể chấm.',
+        'rating_max_locked' => 'Đã có đánh giá, không đổi được',
         'rating_max_5' => '5 sao',
         'rating_max_10' => '10 sao',
 

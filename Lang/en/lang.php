@@ -20,6 +20,7 @@ return [
         'image_max_hint' => 'Maximum number of photos one review may carry.',
         'rating_max' => 'Rating scale',
         'rating_max_hint' => 'The highest score a reviewer can give.',
+        'rating_max_locked' => 'Cannot change: there are reviews',
         'rating_max_5' => '5 stars',
         'rating_max_10' => '10 stars',
 

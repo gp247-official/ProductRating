@@ -139,6 +139,55 @@ class AdminLivewire extends ConfigForm
     }
 
     /**
+     * The scale is fixed once customers have scored on it: a stored 5 means "5 out of 5" only
+     * while the scale is 5.
+     *
+     * @return array<string, array<string, mixed>>
+     *
+     * @aidlc-unit plugin-product-rating
+     * @aidlc-story US-product-rating-scale
+     */
+    protected function lockedKeys(): array
+    {
+        return $this->hasReviews()
+            ? ['productrating_rating_max' => ['hint' => trans('Plugins/ProductRating::lang.admin.rating_max_locked')]]
+            : [];
+    }
+
+    /**
+     * Going back to the shared value changes the scale just as saving does.
+     *
+     * @param string $key Config key.
+     * @return void
+     */
+    public function resetToGlobal(string $key): void
+    {
+        if ($this->lockOf($key) === null) {
+            parent::resetToGlobal($key);
+        }
+    }
+
+    /**
+     * Whether a review was already written on the scale this screen edits: the picked store's
+     * own, or — for the shared value — that of any store without a value of its own.
+     *
+     * @return bool
+     */
+    private function hasReviews(): bool
+    {
+        $reviews = \App\GP247\Plugins\ProductRating\Models\ProductReview::query();
+        if ($this->isSubStoreScope()) {
+            return $reviews->where('store_id', (string) $this->scopeStoreId())->exists();
+        }
+        $own = AdminConfig::where('group', $this->group())
+            ->where('key', 'productrating_rating_max')
+            ->where('store_id', '<>', (string) $this->storeId())
+            ->pluck('store_id')->all();
+
+        return $reviews->whereNotIn('store_id', $own)->exists();
+    }
+
+    /**
      * Short explanations shown beside each label — these settings change what
      * customers are allowed to do, so the consequence must be readable without
      * opening the docs.
