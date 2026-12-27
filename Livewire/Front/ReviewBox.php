@@ -212,7 +212,7 @@ class ReviewBox extends BaseFrontComponent
      * Save the customer's changes to their own review.
      *
      * The edit goes back through moderation unless the store publishes
-     * immediately: a review that was approved once must not become a different
+     * immediately (a rejected review always does): a review that was approved once must not become a different
      * text afterwards without anyone looking at it. Photos are left untouched —
      * changing them is a separate action the storefront does not offer yet.
      *
@@ -231,7 +231,10 @@ class ReviewBox extends BaseFrontComponent
 
         $data = $this->validate($this->rules());
 
-        $autoApprove = (int) gp247_product_rating_config('auto_approve', $this->storeId()) === 1;
+        // Only a review that is on the page is published again at once. One that was rejected waits
+        // for the shop, and so does the next edit of it: its author must not undo the decision.
+        $autoApprove = (int) gp247_product_rating_config('auto_approve', $this->storeId()) === 1
+            && (int) $review->status === ProductReview::STATUS_APPROVED;
 
         $review->rating = (int) $data['rating'];
         $review->content = gp247_clean((string) ($data['content'] ?? ''));
@@ -431,6 +434,10 @@ class ReviewBox extends BaseFrontComponent
         $directory = gp247_product_rating_image_dir();
 
         foreach (array_slice($this->photos, 0, $this->imageMax()) as $index => $photo) {
+            // A phone writes where the photo was taken into it.
+            if (class_exists(\GP247\Core\Support\ImageMetadata::class)) {
+                \GP247\Core\Support\ImageMetadata::strip((string) $photo->getRealPath());
+            }
             $path = $photo->store($directory, 'gp247');
 
             if ($path === false) {
