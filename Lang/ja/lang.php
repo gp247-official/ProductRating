@@ -103,6 +103,8 @@ return [
         'no_store_reviews' => 'このショップにはまだレビューがありません。',
         'thanks' => 'ありがとうございます。レビューを受け付けました。',
         'login_required' => 'レビューを書くにはログインしてください。',
+        'captcha_required' => 'ロボットではないことを確認してください。',
+        'too_many' => '送信が多すぎます。:seconds 秒後にもう一度お試しください。',
         'already_reviewed' => 'この商品はすでにレビュー済みです。',
         'purchase_required' => 'この商品を購入したお客様のみレビューできます。',
     ],

@@ -102,6 +102,8 @@ return [
         'no_store_reviews' => 'Gian hàng này chưa có đánh giá nào.',
         'thanks' => 'Cảm ơn bạn! Đánh giá của bạn đã được ghi nhận.',
         'login_required' => 'Vui lòng đăng nhập để viết đánh giá.',
+        'captcha_required' => 'Hãy xác nhận bạn không phải robot.',
+        'too_many' => 'Bạn gửi quá nhanh. Thử lại sau :seconds giây.',
         'already_reviewed' => 'Bạn đã đánh giá sản phẩm này rồi.',
         'purchase_required' => 'Chỉ khách đã mua sản phẩm này mới được đánh giá.',
     ],

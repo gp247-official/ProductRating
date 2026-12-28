@@ -115,7 +115,7 @@
     @if ($editing)
         {{-- Same fields as a new review; the write path is updateOwn(), which
              sends the edit back through moderation. --}}
-        <form wire:submit="updateOwn" class="card p-4 mb-6" data-testid="product-rating-edit-form">
+        <form wire:submit="updateOwn" x-data x-on:submit.capture="$wire.captcha = String(new FormData($el).get(@js($captchaField ?? '')) || '')" class="card p-4 mb-6" data-testid="product-rating-edit-form">
             <div class="mb-4">
                 <span class="label">{{ gp247_language_render('Plugins/ProductRating::lang.front.your_rating') }}</span>
                 <div class="flex items-center gap-1">
@@ -142,6 +142,13 @@
                 @enderror
             </div>
 
+            @if ($viewCaptcha ?? '')
+                {{-- Livewire sends its own properties only: the answer the box left in the form goes with them. --}}
+                <div class="mb-4" wire:ignore wire:key="review-captcha-{{ $captchaTry }}" data-testid="product-rating-captcha">{!! $viewCaptcha !!}</div>
+                @error('captcha_field')
+                    <p class="text-xs text-red-600 mb-4" data-testid="product-rating-captcha-error">{{ $message }}</p>
+                @enderror
+            @endif
             <div class="flex items-center gap-2">
                 <button type="submit" class="btn-primary" data-testid="product-rating-edit-save">
                     {{ gp247_language_render('Plugins/ProductRating::lang.front.save_changes') }}
@@ -183,7 +190,7 @@
             </p>
         </div>
     @else
-        <form wire:submit="submit" class="card p-4 mb-6" data-testid="product-rating-form">
+        <form wire:submit="submit" x-data x-on:submit.capture="$wire.captcha = String(new FormData($el).get(@js($captchaField ?? '')) || '')" class="card p-4 mb-6" data-testid="product-rating-form">
             {{-- Score picker: plain radio inputs styled as stars, so it works
                  without JavaScript and stays reachable by keyboard. --}}
             <div class="mb-4">
@@ -244,6 +251,13 @@
                 </div>
             @endif
 
+            @if ($viewCaptcha ?? '')
+                {{-- Livewire sends its own properties only: the answer the box left in the form goes with them. --}}
+                <div class="mb-4" wire:ignore wire:key="review-captcha-{{ $captchaTry }}" data-testid="product-rating-captcha">{!! $viewCaptcha !!}</div>
+                @error('captcha_field')
+                    <p class="text-xs text-red-600 mb-4" data-testid="product-rating-captcha-error">{{ $message }}</p>
+                @enderror
+            @endif
             <button type="submit" class="btn-primary" data-testid="product-rating-submit"
                 wire:loading.attr="disabled" wire:target="submit">
                 {{ gp247_language_render('Plugins/ProductRating::lang.front.submit') }}

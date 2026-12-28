@@ -103,6 +103,8 @@ return [
         'no_store_reviews' => 'This shop has no reviews yet.',
         'thanks' => 'Thank you! Your review has been received.',
         'login_required' => 'Please sign in to write a review.',
+        'captcha_required' => 'Please confirm that you are not a robot.',
+        'too_many' => 'You are sending too fast. Try again in :seconds seconds.',
         'already_reviewed' => 'You have already reviewed this product.',
         'purchase_required' => 'Only customers who bought this product can review it.',
     ],

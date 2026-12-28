@@ -236,6 +236,9 @@ Tất cả chỉ đếm đánh giá **đã duyệt**.
   đánh giá được.
 - **Ảnh:** chỉ nhận JPG, PNG, WEBP, mỗi ảnh tối đa 2 MB, số lượng theo cài đặt
   của bạn.
+- **Captcha:** tick mục **Đánh giá** ở cấu hình captcha của cửa hàng thì gửi và sửa đánh giá đều phải
+  qua captcha (cần một plugin captcha đang bật).
+- **Tối đa 10 lần gửi hoặc sửa mỗi phút** cho mỗi khách.
 
 ### Khi khách sửa hoặc gỡ đánh giá của mình
 
@@ -299,4 +302,4 @@ Tất cả chỉ đếm đánh giá **đã duyệt**.
 
 ---
 
-<sub>📅 **Cập nhật lần cuối:** 2026-11-22 · ✍️ **Tác giả (Author):** GP247</sub>
+<sub>📅 **Cập nhật lần cuối:** 2026-12-29 · ✍️ **Tác giả (Author):** GP247</sub>

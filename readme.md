@@ -235,6 +235,9 @@ All of them count **approved** reviews only.
   and immediately cancelling would be a free pass to review.
 - **Photos:** JPG, PNG and WEBP only, up to 2 MB each, as many as your setting
   allows.
+- **Captcha:** tick **Review** in the store's captcha settings and both sending and editing a review ask
+  for the captcha (a captcha plugin must be on).
+- **At most 10 sends or edits per minute** for one customer.
 
 ### When a customer edits or withdraws their review
 
@@ -298,4 +301,4 @@ All of them count **approved** reviews only.
 
 ---
 
-<sub>📅 **Last updated:** 2026-11-22 · ✍️ **Author:** GP247</sub>
+<sub>📅 **Last updated:** 2026-12-29 · ✍️ **Author:** GP247</sub>

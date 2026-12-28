@@ -234,6 +234,9 @@ $summary = gp247_product_rating_summary($productId, $storeId);
   キャンセルするだけでレビューできてしまいます。
 - **写真：** JPG、PNG、WEBP のみ受け付けます。1 枚あたり最大 2 MB、枚数はあなたの
   設定に従います。
+- **captcha：** ストアの captcha 設定で**レビュー**を選択すると、レビューの送信と編集の両方で captcha を
+  確認します（captcha プラグインが有効である必要があります）。
+- **送信・編集は 1 人のお客様につき 1 分間に 10 回まで**です。
 
 ### お客様が自分のレビューを編集・取り下げるとき
 
@@ -297,4 +300,4 @@ $summary = gp247_product_rating_summary($productId, $storeId);
 
 ---
 
-<sub>📅 **最終更新:** 2026-11-22 · ✍️ **作成者 (Author):** GP247</sub>
+<sub>📅 **最終更新:** 2026-12-29 · ✍️ **作成者 (Author):** GP247</sub>

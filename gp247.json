@@ -7,7 +7,7 @@
     "configGroup": "Plugins",
     "configCode": "Marketing",
     "configKey": "ProductRating",
-    "version": "1.2.3",
+    "version": "1.2.4",
     "requireCore": ["3.0","3.1"],
     "minUpdateFrom": "1.0",
     "requireComposerPackages": ["gp247/shop"],

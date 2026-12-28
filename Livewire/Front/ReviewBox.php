@@ -8,7 +8,9 @@ use App\GP247\Plugins\ProductRating\Models\ProductReview;
 use App\GP247\Plugins\ProductRating\Models\ProductReviewImage;
 use App\GP247\Plugins\ProductRating\Models\ProductReviewLog;
 use GP247\Front\Livewire\BaseFrontComponent;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Livewire\WithFileUploads;
 
@@ -54,6 +56,15 @@ class ReviewBox extends BaseFrontComponent
 
     /** @var string|null Feedback after the customer edited or removed their own review. */
     public ?string $ownNotice = null;
+
+    /** @var string Answer of the captcha box, sent with the form when the shop asks for it. */
+    public string $captcha = '';
+
+    /** @var int Changes with every answer, so a used captcha box is drawn again. */
+    public int $captchaTry = 0;
+
+    /** @var int Reviews (new or edited) one customer may send per minute. */
+    protected const SENDS_PER_MINUTE = 10;
 
     /** @var int Page size for the "show more" button. */
     protected const PAGE_SIZE = 5;
@@ -229,7 +240,9 @@ class ReviewBox extends BaseFrontComponent
             return;
         }
 
+        $this->limitSends((string) $review->customer_id);
         $data = $this->validate($this->rules());
+        $this->checkCaptcha();
 
         // Only a review that is on the page is published again at once. One that was rejected waits
         // for the shop, and so does the next edit of it: its author must not undo the decision.
@@ -398,7 +411,9 @@ class ReviewBox extends BaseFrontComponent
             ]);
         }
 
+        $this->limitSends((string) $this->currentCustomer()->id);
         $data = $this->validate($this->rules());
+        $this->checkCaptcha();
 
         $review = ReviewService::submit(
             $this->productId,
@@ -415,6 +430,59 @@ class ReviewBox extends BaseFrontComponent
 
         $this->reset(['rating', 'content', 'photos']);
         $this->submitted = true;
+    }
+
+    /**
+     * Whether the shop ticked "Review" in its captcha settings and has a captcha plugin on.
+     *
+     * @return bool
+     *
+     * @aidlc-unit plugin-product-rating
+     * @aidlc-story US-product-rating-submit-review
+     */
+    protected function captchaOn(): bool
+    {
+        return function_exists('gp247_captcha_method') && gp247_captcha_method()
+            && in_array('review', (array) gp247_captcha_page(), true);
+    }
+
+    /**
+     * Asked last: an answer works once, so it is not spent on a form that is still wrong.
+     *
+     * @return void
+     * @throws ValidationException When the answer is missing or wrong.
+     */
+    private function checkCaptcha(): void
+    {
+        if (!$this->captchaOn()) {
+            return;
+        }
+        $answer = $this->captcha;
+        $this->captcha = '';
+        $this->captchaTry++;
+        Validator::make(
+            ['captcha_field' => $answer],
+            ['captcha_field' => ['required', 'string', new \GP247\Core\Rules\CaptchaRule]],
+            ['captcha_field.required' => trans('Plugins/ProductRating::lang.front.captcha_required')]
+        )->validate();
+    }
+
+    /**
+     * Every send leaves a row in the review history: a held-down button must not fill it.
+     *
+     * @param string $customerId
+     * @return void
+     * @throws ValidationException When the customer sent too many in the last minute.
+     */
+    private function limitSends(string $customerId): void
+    {
+        $key = 'product-rating-send:' . $customerId;
+        if (RateLimiter::tooManyAttempts($key, self::SENDS_PER_MINUTE)) {
+            throw ValidationException::withMessages([
+                'rating' => trans('Plugins/ProductRating::lang.front.too_many', ['seconds' => RateLimiter::availableIn($key)]),
+            ]);
+        }
+        RateLimiter::hit($key, 60);
     }
 
     /**
@@ -515,6 +583,8 @@ class ReviewBox extends BaseFrontComponent
             'blockedReason' => $this->blockedReason(),
             'imagesAllowed' => $this->imagesAllowed(),
             'imageMax' => $this->imageMax(),
+            'viewCaptcha' => $this->captchaOn() ? gp247_captcha_processview('review') : '',
+            'captchaField' => $this->captchaOn() ? gp247_captcha_method()->getField() : '',
             'ownReview' => $this->ownReview(),
             // Who answered: on a marketplace a vendor answers its own reviews, and
             // the label must name that shop instead of the generic "the shop".
